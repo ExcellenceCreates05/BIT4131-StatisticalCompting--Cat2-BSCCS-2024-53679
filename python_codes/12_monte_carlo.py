@@ -1,21 +1,36 @@
-"""
-Topic 12: Random Numbers and Monte Carlo Methods
-"""
-import numpy as np
+"""Topic 12: Random numbers and Monte Carlo estimation of pi."""
+
 import matplotlib.pyplot as plt
+import numpy as np
 
-np.random.seed(42)
-N = 50_000
-# Estimate π by Monte Carlo
-x, y = np.random.uniform(-1, 1, (2, N))
+from project_utils import save_figure
+
+
+rng = np.random.default_rng(2024)
+sizes = [1_000, 5_000, 20_000, 50_000]
+
+for size in sizes:
+    x = rng.uniform(-1, 1, size)
+    y = rng.uniform(-1, 1, size)
+    estimate = 4 * ((x**2 + y**2) <= 1).mean()
+    print(
+        f"N={size:>6}: estimate={estimate:.5f}, "
+        f"error={abs(estimate-np.pi):.5f}"
+    )
+
+N = sizes[-1]
+x = rng.uniform(-1, 1, N)
+y = rng.uniform(-1, 1, N)
 inside = x**2 + y**2 <= 1
-pi_est = 4 * inside.mean()
-print(f"Monte Carlo estimate of π: {pi_est:.5f}")
+running = 4 * np.cumsum(inside) / np.arange(1, N + 1)
 
-running = 4 * np.cumsum(inside) / np.arange(1, N+1)
-plt.plot(running)
-plt.axhline(np.pi, color="r", linestyle="--", label="True π")
-plt.xlabel("Samples"); plt.ylabel("Estimate"); plt.legend()
-plt.title("Monte Carlo Convergence for π")
-plt.savefig("../data/12_mc_pi.png")
-plt.show()
+figure, ax = plt.subplots(figsize=(9, 5))
+ax.plot(running, color="steelblue")
+ax.axhline(np.pi, color="red", linestyle="--", label=f"True pi={np.pi:.5f}")
+ax.set(title="Monte Carlo Convergence for pi",
+       xlabel="Number of random points", ylabel="Estimated pi")
+ax.legend()
+print("Saved:", save_figure("12_monte_carlo_pi.png", figure))
+print("\nInterpretation:")
+print("The estimate uses the fraction of uniform points falling inside the unit "
+      "circle; as sample size grows, random noise generally decreases.")

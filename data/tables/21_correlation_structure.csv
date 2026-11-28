@@ -1,0 +1,4 @@
+,annual_income,purchase_frequency,satisfaction
+annual_income,1.0,0.074,-0.033
+purchase_frequency,0.074,1.0,0.043
+satisfaction,-0.033,0.043,1.0

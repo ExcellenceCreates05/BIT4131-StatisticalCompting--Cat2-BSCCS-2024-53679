@@ -23,3 +23,9 @@ env/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Execution logs and notebook caches
+data/*.log
+.pytest_cache/
+.ipynb_checkpoints/
+report/.ipynb_checkpoints/

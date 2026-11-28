@@ -1,30 +1,43 @@
-"""
-Topic 2: Probability and Conditional Probability
-"""
+"""Topic 2: Probability and conditional probability."""
+
 import numpy as np
+import pandas as pd
 
-np.random.seed(42)
-# Simulate a medical test
-# Disease prevalence 1%, sensitivity 95%, specificity 90%
+
+rng = np.random.default_rng(2024)
 n = 100_000
-disease = np.random.rand(n) < 0.01
-positive = np.where(disease,
-                    np.random.rand(n) < 0.95,   # true positive
-                    np.random.rand(n) < 0.10)   # false positive
+disease = rng.random(n) < 0.01
+positive = np.where(
+    disease,
+    rng.random(n) < 0.95,
+    rng.random(n) < 0.10,
+)
 
-p_disease = disease.mean()
-p_pos = positive.mean()
-p_disease_given_pos = (disease & positive).sum() / positive.sum()
+counts = pd.crosstab(
+    pd.Series(disease, name="Disease"),
+    pd.Series(positive, name="Test positive"),
+)
+joint = (disease & positive).mean()
+marginal_disease = disease.mean()
+marginal_positive = positive.mean()
+conditional = joint / marginal_positive
 
-print(f"P(Disease)                = {p_disease:.4f}")
-print(f"P(Positive)               = {p_pos:.4f}")
-print(f"P(Disease | Positive)     = {p_disease_given_pos:.4f}")
-
-# Theoretical Bayes
 prior = 0.01
-sens, spec = 0.95, 0.90
-bayes = (sens*prior) / (sens*prior + (1-spec)*(1-prior))
-print(f"Bayes theorem result      = {bayes:.4f}")
+sensitivity = 0.95
+specificity = 0.90
+bayes = (sensitivity * prior) / (
+    sensitivity * prior + (1 - specificity) * (1 - prior)
+)
 
-print("\nInterpretation: Even with a positive test, the probability of disease "
-      "is only ~8–9% because the disease is rare (base-rate effect).")
+print("Contingency table (counts):")
+print(counts)
+print("\nJoint P(Disease and Positive) =", f"{joint:.5f}")
+print("Marginal P(Disease)          =", f"{marginal_disease:.5f}")
+print("Marginal P(Positive)         =", f"{marginal_positive:.5f}")
+print("P(Disease | Positive)        =", f"{conditional:.5f}")
+print("Worked Bayes result          =", f"{bayes:.5f}")
+print(
+    "\nInterpretation: A positive result is not highly diagnostic here because "
+    f"base prevalence is only {prior:.1%}; the posterior probability is "
+    f"{bayes:.1%}. This is the base-rate effect."
+)

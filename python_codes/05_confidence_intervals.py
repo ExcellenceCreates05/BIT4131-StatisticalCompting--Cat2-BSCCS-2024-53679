@@ -1,15 +1,37 @@
-"""
-Topic 5: Confidence Intervals
-"""
+"""Topic 5: Confidence interval for a population mean."""
+
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
-np.random.seed(42)
-data = np.random.normal(loc=50, scale=8, size=40)
-n, mean, se = len(data), np.mean(data), stats.sem(data)
-ci = stats.t.interval(0.95, df=n-1, loc=mean, scale=se)
+from project_utils import save_figure
 
-print(f"Sample mean          : {mean:.2f}")
-print(f"95% CI               : ({ci[0]:.2f}, {ci[1]:.2f})")
-print("\nInterpretation: We are 95% confident that the true population mean "
-      "lies between the lower and upper limits of the interval.")
+
+rng = np.random.default_rng(2024)
+data = rng.normal(loc=50, scale=8, size=40)
+n = len(data)
+mean = data.mean()
+se = stats.sem(data)
+df = n - 1
+t_critical = stats.t.ppf(0.975, df)
+lower = mean - t_critical * se
+upper = mean + t_critical * se
+
+print(f"Sample mean = {mean:.3f}")
+print(f"Sample SD = {data.std(ddof=1):.3f}")
+print(f"n = {n}, df = {df}, SE = {se:.3f}")
+print(f"t critical (0.975, df={df}) = {t_critical:.3f}")
+print(f"Formula: {mean:.3f} +/- {t_critical:.3f} * {se:.3f}")
+print(f"95% t confidence interval = ({lower:.3f}, {upper:.3f})")
+
+figure, ax = plt.subplots(figsize=(8, 3))
+ax.errorbar([mean], [0], xerr=[[mean-lower], [upper-mean]],
+            fmt="o", capsize=8, color="navy")
+ax.axvline(50, color="gray", linestyle="--", label="Hypothesized mean")
+ax.set(title="95% Confidence Interval for the Mean",
+       xlabel="Exam-like measurement", yticklabels=[], ylim=(-0.5, 0.5))
+ax.legend()
+print("Saved:", save_figure("05_confidence_interval.png", figure))
+print("\nInterpretation:")
+print("We are 95% confident by the interval procedure that the population mean "
+      "lies in the displayed interval; this is not a probability for one fixed mean.")

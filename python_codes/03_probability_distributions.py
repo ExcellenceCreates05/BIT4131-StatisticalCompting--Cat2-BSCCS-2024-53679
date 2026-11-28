@@ -1,25 +1,45 @@
-"""
-Topic 3: Probability Distributions
-"""
-import numpy as np
+"""Topic 3: Normal, Binomial, Poisson, and Exponential distributions."""
+
 import matplotlib.pyplot as plt
+import numpy as np
 from scipy import stats
 
-np.random.seed(42)
+from project_utils import save_figure
+
+
+rng = np.random.default_rng(2024)
+
+print("Normal(0,1): P(-1 <= X <= 1) =", stats.norm.cdf(1) - stats.norm.cdf(-1))
+print("Binomial(n=10,p=0.3): P(X=3) =", stats.binom.pmf(3, 10, 0.3))
+print("Poisson(lambda=4): P(X=2) =", stats.poisson.pmf(2, 4))
+print("Exponential(rate=0.5): P(X<=2) =", stats.expon.cdf(2, scale=1 / 0.5))
+
+figure, axes = plt.subplots(2, 2, figsize=(11, 8))
+
 x = np.linspace(-4, 4, 300)
-data = stats.norm.rvs(loc=0, scale=1, size=1000)
+axes[0, 0].plot(x, stats.norm.pdf(x), color="navy")
+axes[0, 0].fill_between(x, stats.norm.pdf(x), where=(x >= -1) & (x <= 1),
+                        alpha=0.25)
+axes[0, 0].set(title="Normal(0, 1) PDF", xlabel="x", ylabel="Density")
 
-# Fit
-mu, sigma = stats.norm.fit(data)
-print(f"Fitted Normal: μ = {mu:.3f}, σ = {sigma:.3f}")
+x_bin = np.arange(0, 11)
+axes[0, 1].stem(x_bin, stats.binom.pmf(x_bin, 10, 0.3), basefmt=" ")
+axes[0, 1].set(title="Binomial(10, 0.3) PMF", xlabel="x", ylabel="Probability")
 
-plt.figure(figsize=(8,5))
-plt.hist(data, bins=30, density=True, alpha=0.6, label="Data")
-plt.plot(x, stats.norm.pdf(x, mu, sigma), "r-", lw=2, label="Fitted Normal")
-plt.title("Normal Distribution Fit")
-plt.legend()
-plt.savefig("../data/03_normal_fit.png")
-plt.show()
+x_pois = np.arange(0, 12)
+axes[1, 0].stem(x_pois, stats.poisson.pmf(x_pois, 4), basefmt=" ")
+axes[1, 0].set(title="Poisson(4) PMF", xlabel="x", ylabel="Probability")
 
-# Binomial example
-print("\nBinomial(n=10, p=0.3) P(X=3) =", stats.binom.pmf(3, 10, 0.3))
+x_exp = np.linspace(0, 10, 300)
+axes[1, 1].plot(x_exp, stats.expon.pdf(x_exp, scale=2), color="darkorange")
+axes[1, 1].set(title="Exponential(rate=0.5) PDF",
+               xlabel="x", ylabel="Density")
+
+figure.suptitle("Common Probability Distributions")
+figure.tight_layout()
+print("Saved:", save_figure("03_probability_distributions.png", figure))
+
+print("\nInterpretation:")
+print("Normal and Exponential are continuous; Binomial and Poisson are discrete.")
+print("The normal is symmetric, the Poisson has skew controlled by lambda, and the "
+      "Exponential is right-skewed with a memoryless model.")
